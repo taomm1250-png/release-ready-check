@@ -12,6 +12,8 @@
 
 ## 如何复现功能探针
 
+公开版的 [任务单、交接单和测试夹具](../../examples/handoff-pilot/TASK.md) 已随仓库存档。可以直接跑任务单里的命令，无需手动创建夹具。
+
 用基线代码创建一个临时项目。临时项目的 `pyproject.toml` 设置 `[project]` 和 `version = "1.2.3"`；`CHANGELOG.md` 用 `## [1.2.3] - 2026-12-14`；`tests/test_marker.py` 的模块顶层包含 `print("PILOT_TEST_IMPORTED")`，并定义一个会通过的 unittest。
 
 假设该临时项目位于仓库下的 `pilot/fixture`，运行：

@@ -1,0 +1,6 @@
+[project]
+name = "release-ready-check"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Read-only release checks for Python maintainers"
+license = {text = "MIT"}

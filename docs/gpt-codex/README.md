@@ -13,6 +13,11 @@
 
 **规则怎么分层：**长期不变的仓库约定、测试入口、禁止修改的范围适合放在项目的 `AGENTS.md`；当前任务的预期结果、允许改动和验收条件放任务单；实际发生了什么放交接单。模板不提供账号权限，也不代替维护者的发布授权。不要把 token、账号数据、生产日志原文或私有路径放入公开记录。
 
+## 怎么继续维护
+
+- [停机恢复、验收和试用清单](maintenance.md)：接手人先核对什么，怎样判断流程有没有减少返工。
+- 本仓库的长期开发约定见 [AGENTS.md](../../AGENTS.md)。它没有把待办任务写成长期指令。
+
 ## 参考来源
 
 - OpenAI 的 [Iterating Development Workflows with Codex](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex)：参考了可接续的项目记录和证据链。

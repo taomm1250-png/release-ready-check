@@ -16,3 +16,5 @@
 - Decide whether to support PEP 440 pre-releases and dynamic versions. If supported, document exact matching rules with regression cases for tags and changelog entries.
 - Decide whether to expose machine-readable output for release scripts. Keep the default human-readable output and make the JSON schema explicit before adding it.
 - Try the example with an independent Python project before claiming wider adoption or compatibility.
+
+The GPT–Codex handbook has its own [documentation maintenance checklist](docs/gpt-codex/maintenance.md). Review it separately from CLI release readiness.

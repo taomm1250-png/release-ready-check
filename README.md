@@ -22,4 +22,6 @@ Run this tool's test suite: `python -B -m unittest discover -s tests -v`.
 
 Include a minimal failing example for bug reports. For fixes, add a regression test where possible. Keep the CLI usable without third-party Python dependencies.
 
+See [Maintenance / 维护清单](MAINTENANCE.md) for the release checklist and current backlog.
+
 MIT licensed.

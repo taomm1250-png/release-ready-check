@@ -1,21 +1,18 @@
 # Maintenance / 维护清单
 
-## Before each release
+## Release checklist
 
-1. Update the stable version in `pyproject.toml` and add the corresponding released section to `CHANGELOG.md`.
-2. Run `python -B -m unittest discover -s tests -v`.
-3. Run `python -B release_check.py --root . --version vX.Y.Z --test-dir tests`, replacing `X.Y.Z` with the planned tag. Confirm the test output shows a nonzero test count.
-4. Review the diff and changelog before tagging. The CLI does not create tags or publish packages.
+1. Update the stable version in `pyproject.toml` and its release heading in `CHANGELOG.md`.
+2. Run `python -B -m unittest discover -s tests -v` and then `python -B release_check.py --root . --version vX.Y.Z --test-dir tests` with the actual planned version.
+3. Inspect the patch and changelog before tagging. The check neither tags nor publishes packages.
 
-## Open work / 待维护
+## Reviewed and covered
 
-| Priority | Task | How to verify the fix |
-| --- | --- | --- |
-| P1 | **Fail when unittest discovers zero tests.** The current pre-check finds `test*.py` files, but a file can exist without defining any runnable tests. | A fixture containing an empty `test_empty.py` returns exit 1 with a clear message. A fixture with one passing test still returns exit 0. |
-| P2 | **Tighten changelog version headings.** The current pattern allows unmatched brackets around the version. | Accept `## 1.2.3` and `## [1.2.3] - YYYY-MM-DD`. Reject `## [1.2.3` and `## 1.2.3]`. Keep the fenced-code regression test passing. |
-| P2 | **Add pull request CI for Python 3.11 and 3.12.** The current release documents local tests but does not run them in GitHub Actions. | A pull request runs unittest discovery and the CLI smoke test on both versions; a broken fixture makes the check fail. CI needs no publish permissions. |
-| Later | **Decide whether to support prereleases.** Stable `X.Y.Z` is the current contract; don't silently normalize `1.2.3rc1` into `1.2.3`. | If added, document supported formats and add tests for matching and mismatching tags and headings. |
+- An empty test module and a suite with all tests skipped both fail; failing and passing suites are covered separately.
+- Brackets around a release version must match; release dates must be real calendar dates. Unreleased headings and examples inside fenced blocks are ignored.
 
-## Bug reports / 反馈问题
+## Still open
 
-Include your Python version, the command you ran, the smallest sample of `pyproject.toml` and `CHANGELOG.md` that reproduces the issue, and the expected and actual exit codes. Share minimal examples, not credentials or private repository contents.
+- Decide whether to support PEP 440 pre-releases and dynamic versions. If supported, document exact matching rules with regression cases for tags and changelog entries.
+- Decide whether to expose machine-readable output for release scripts. Keep the default human-readable output and make the JSON schema explicit before adding it.
+- Try the example with an independent Python project before claiming wider adoption or compatibility.

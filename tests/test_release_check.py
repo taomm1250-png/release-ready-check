@@ -2,6 +2,8 @@ import contextlib
 import io
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 
 from release_check import inspect, main
@@ -47,6 +49,59 @@ class ReleaseCheckTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()) as output:
             self.assertEqual(main(["--root", str(self.root), "--test-dir", "tests"]), 1)
         self.assertIn("contain test*.py", output.getvalue())
+
+    def test_reject_unbalanced_release_brackets(self):
+        for malformed in ("## [1.2.3", "## 1.2.3]"):
+            with self.subTest(heading=malformed):
+                (self.root / "CHANGELOG.md").write_text(malformed + "\n## 1.2.3\n")
+                self.assertTrue(any("Malformed" in err for err in inspect(self.root)[1]))
+
+    def test_reject_invalid_release_date(self):
+        (self.root / "CHANGELOG.md").write_text("## [1.2.3] - 2026-02-30\n")
+        self.assertIn("Invalid changelog date", inspect(self.root)[1][0])
+
+    def test_accept_bare_version_heading(self):
+        (self.root / "CHANGELOG.md").write_text("## 1.2.3\n")
+        self.assertEqual(inspect(self.root), ("1.2.3", []))
+
+    def _check_suite(self, content):
+        tests = self.root / "tests"
+        tests.mkdir()
+        (tests / "test_example.py").write_text(content)
+        return subprocess.run(
+            [sys.executable, "-B", str(Path(__file__).resolve().parents[1] / "release_check.py"),
+             "--root", str(self.root), "--test-dir", "tests"],
+            capture_output=True, text=True,
+        )
+
+    def test_test_file_with_zero_tests_is_rejected(self):
+        proc = self._check_suite("# No unittest test cases\n")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("discovered zero tests", proc.stderr)
+
+    def test_all_skipped_is_rejected(self):
+        proc = self._check_suite(
+            "import unittest\nclass Suite(unittest.TestCase):\n"
+            "    @unittest.skip('fixture')\n    def test_one(self): pass\n"
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no non-skipped tests", proc.stderr)
+
+    def test_failing_suite_is_rejected(self):
+        proc = self._check_suite(
+            "import unittest\nclass Suite(unittest.TestCase):\n"
+            "    def test_one(self): self.fail('fixture')\n"
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("unittest failed", proc.stderr)
+
+    def test_passing_suite_is_accepted(self):
+        proc = self._check_suite(
+            "import unittest\nclass Suite(unittest.TestCase):\n"
+            "    def test_one(self): self.assertTrue(True)\n"
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("unittest passed", proc.stdout)
 
 if __name__ == "__main__":
     unittest.main()

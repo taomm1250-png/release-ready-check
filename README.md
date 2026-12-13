@@ -5,7 +5,7 @@ A small, dependency-free pre-release check for Python projects. It catches a com
 Requires Python 3.11+. No package install required. From this repository:
 
 ```sh
-python release_check.py --root . --version v0.1.0 --test-dir tests
+python release_check.py --root . --version v0.1.1 --test-dir tests
 ```
 
 For another project, point `--root` at its directory and pass its planned tag. The check reads a static `[project].version` and expects a Markdown heading such as `## [1.2.3] - 2026-12-14`. An Unreleased heading is skipped. This first release supports stable X.Y.Z versions only; dynamically generated versions and prereleases are out of scope.
@@ -18,10 +18,11 @@ Run this tool's test suite: `python -B -m unittest discover -s tests -v`.
 
 发版前核对项目版本、变更日志和预定标签是否一致；需要时用 `--test-dir tests` 跑测试。工具不会提交代码、创建标签或发布软件包。
 
-## Contributing
+## Maintaining this project
 
-Include a minimal failing example for bug reports. For fixes, add a regression test where possible. Keep the CLI usable without third-party Python dependencies.
+- [How to contribute](CONTRIBUTING.md)
+- [Release checklist and remaining work / 维护清单](MAINTENANCE.md)
 
-See [Maintenance / 维护清单](MAINTENANCE.md) for the release checklist and current backlog.
+The changelog heading style follows the stable-release convention used by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The checker intentionally handles a subset, not arbitrary Markdown or all Python package version formats. The test runner uses [Python's unittest discovery](https://docs.python.org/3/library/unittest.html#test-discovery).
 
 MIT licensed.

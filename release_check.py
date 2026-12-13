@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check version and changelog consistency before releasing a Python project."""
 import argparse
+from datetime import date
 from pathlib import Path
 import re
 import subprocess
@@ -8,7 +9,22 @@ import sys
 import tomllib
 
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
-HEADING = re.compile(r"^##[ \t]+\[?(\d+\.\d+\.\d+)\]?(?:[ \t]+-[ \t]+\d{4}-\d{2}-\d{2})?[ \t]*$", re.MULTILINE)
+HEADING = re.compile(
+    r"^##[ \t]+(?P<open>\[)?(?P<version>[0-9]+\.[0-9]+\.[0-9]+)"
+    r"(?P<close>\])?(?:[ \t]+-[ \t]+(?P<date>[^ \t]+))?[ \t]*$"
+)
+TEST_RUNNER = """
+import sys
+import unittest
+
+suite = unittest.defaultTestLoader.discover(sys.argv[1])
+if not suite.countTestCases():
+    sys.exit("FAIL: unittest discovered zero tests.")
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+if result.testsRun == len(result.skipped):
+    sys.exit("FAIL: unittest ran no non-skipped tests.")
+sys.exit(0 if result.wasSuccessful() else 1)
+"""
 
 def inspect(root, expected=None):
     """Return (version, problems); do not write any project files."""
@@ -39,7 +55,22 @@ def inspect(root, expected=None):
             continue
         if fence is None:
             sections.append(line)
-    headings = HEADING.findall("\n".join(sections))
+    headings = []
+    for line in sections:
+        heading = HEADING.fullmatch(line)
+        if heading is None:
+            continue
+        name = heading["version"]
+        if bool(heading["open"]) != bool(heading["close"]) or not VERSION.fullmatch(name):
+            issues.append(f"Malformed version heading: {line}")
+            continue
+        if value := heading["date"]:
+            try:
+                if date.fromisoformat(value).isoformat() != value:
+                    raise ValueError(value)
+            except ValueError:
+                issues.append(f"Invalid changelog date for {name}: {value!r}; use YYYY-MM-DD.")
+        headings.append(name)
     if not headings or headings[0] != version:
         found = headings[0] if headings else "none"
         issues.append(f"Latest released changelog heading must be {version}; found {found}.")
@@ -65,7 +96,7 @@ def main(argv=None):
             print("FAIL: test-dir must be inside the project and contain test*.py.", file=sys.stderr)
             return 1
         # Bytecode writes off. Use one fixed command and no shell or project-provided command string.
-        result = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", str(folder)], cwd=root)
+        result = subprocess.run([sys.executable, "-B", "-c", TEST_RUNNER, str(folder)], cwd=root)
         if result.returncode:
             print("FAIL: unittest failed.", file=sys.stderr)
             return 1

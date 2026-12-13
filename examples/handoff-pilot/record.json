@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "task_id": "RC-HANDOFF-01",
+  "repository": "taomm1250-png/release-ready-check",
+  "base_commit": "8eade3cf7638febbe7f855d74aea0139ebf448c0",
+  "status": "blocked",
+  "blocker": "The receiving Codex session could not obtain approval for read-only local commands.",
+  "checks": [
+    {
+      "name": "Regression CI on unchanged release checker",
+      "result": "passed",
+      "evidence": "https://github.com/taomm1250-png/release-ready-check/actions/runs/49163405248"
+    },
+    {
+      "name": "Operator reproduces mismatched release tag",
+      "result": "passed",
+      "evidence": "docs/gpt-codex/pilot-01.md#如何复现功能探针"
+    },
+    {
+      "name": "Codex independently runs the remaining probe",
+      "result": "blocked",
+      "reason": "Local shell command approval was unavailable."
+    }
+  ],
+  "next_action": "Repeat only the pending mismatch probe in a read-only environment that permits execution."
+}

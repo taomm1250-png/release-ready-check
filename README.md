@@ -21,6 +21,7 @@ Run this tool's test suite: `python -B -m unittest discover -s tests -v`.
 ## Maintaining this project
 
 - [How to contribute](CONTRIBUTING.md)
+- [GPT × Codex maintenance workflow and handoff templates](docs/gpt-codex/README.md)
 - [Release checklist and remaining work / 维护清单](MAINTENANCE.md)
 
 The changelog heading style follows the stable-release convention used by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The checker intentionally handles a subset, not arbitrary Markdown or all Python package version formats. The test runner uses [Python's unittest discovery](https://docs.python.org/3/library/unittest.html#test-discovery).

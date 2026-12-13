@@ -22,6 +22,8 @@
 - [停机恢复、验收和试用清单](maintenance.md)：接手人先核对什么，怎样判断流程有没有减少返工。
 - 本仓库的长期开发约定见 [AGENTS.md](../../AGENTS.md)。它没有把待办任务写成长期指令。
 
+- [ChatGPT / Codex 功能故障排查](bug-triage.md)：区分上游事故、客户端问题、审批拦截和未验证的安全问题。
+
 ## 参考来源
 
 - OpenAI 的 [Iterating Development Workflows with Codex](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex)：参考了可接续的项目记录和证据链。
